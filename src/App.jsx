@@ -12,6 +12,7 @@ import {
 
 import './App.css'
 
+
 function App() {
 
   // Store projects
@@ -89,6 +90,9 @@ const [showTaskForm, setShowTaskForm] = useState(false)
 const [taskTitle, setTaskTitle] = useState('')
 const [taskPriority, setTaskPriority] = useState('Medium')
 const [taskDueDate, setTaskDueDate] = useState('')
+const [selectedProject, setSelectedProject] = useState(
+  projects.length > 0 ? String(projects[0].id) : ''
+)
 const [priorityFilter, setPriorityFilter] = useState('All')
 
   // Add new project
@@ -115,9 +119,16 @@ const [priorityFilter, setPriorityFilter] = useState('All')
   }
 
   // Add a new task
+  
+  // Add a new task
   function addTask() {
     if (taskTitle.trim() === '') {
       alert('Please enter a task name')
+      return
+    }
+
+    if (selectedProject === '') {
+      alert('Please select a project')
       return
     }
 
@@ -126,6 +137,7 @@ const [priorityFilter, setPriorityFilter] = useState('All')
       title: taskTitle,
       priority: taskPriority,
       dueDate: taskDueDate,
+      projectId: selectedProject,
       completed: false
     }
 
@@ -338,6 +350,18 @@ const filteredTasks = tasks.filter((task) => {
   {showTaskForm && (
     <div className="project-form">
       <h3>Create New Task</h3>
+      <select
+  value={selectedProject}
+  onChange={(e) => setSelectedProject(e.target.value)}
+>
+  <option value="">Select Project</option>
+
+  {projects.map((project) => (
+    <option key={project.id} value={String(project.id)}>
+      {project.name}
+    </option>
+  ))}
+</select>
 
       <input
         type="text"
@@ -377,7 +401,13 @@ const filteredTasks = tasks.filter((task) => {
         </p>
 
         <span>{task.priority} Priority</span>
-
+<span>
+  Project: {
+    projects.find(
+      (project) => String(project.id) === String(task.projectId)
+    )?.name || 'Unassigned'
+  }
+</span>
         <span>
           Due Date: {task.dueDate || 'Not set'}
         </span>
